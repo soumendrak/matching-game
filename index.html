@@ -60,6 +60,8 @@ h1 {
     font-family: var(--mono);
     font-size: 0.85rem;
     color: var(--text-dim);
+    flex-wrap: wrap;
+    justify-content: center;
 }
 .stat { text-align: center; }
 .stat-val { color: var(--accent); font-size: 1.2rem; font-weight: 600; }
@@ -186,10 +188,10 @@ footer a:hover { color: var(--accent); }
 <div class="tagline">Flip cards and find matching pairs</div>
 <div id="stats">
 <div class="stat"><div class="stat-val" id="timer">0:00</div><div class="stat-lbl">Time</div></div>
-<div class="stat"><div class="stat-val" id="moves">0</div><div class="stat-lbl">Moves</div></div>
+<div class="stat"><div class="stat-val" id="moves">0</div><div class="stat-lbl">Flips</div></div>
 </div>
 <div id="grid"></div>
-<div id="high-score">Best: <span id="best-time">--</span></div>
+<div id="high-score">Best: <span id="best-time">--</span> / <span id="best-flips">--</span> flips</div>
 <button id="new-game-btn">New Game</button>
 <footer>
 <a href="https://github.com/soumendrak">soumendrak</a> — licensed under MIT
@@ -212,6 +214,7 @@ const grid = document.getElementById('grid');
 const timerEl = document.getElementById('timer');
 const movesEl = document.getElementById('moves');
 const bestTimeEl = document.getElementById('best-time');
+const bestFlipsEl = document.getElementById('best-flips');
 const completion = document.getElementById('completion');
 const cTime = document.getElementById('c-time');
 const cMoves = document.getElementById('c-moves');
@@ -237,12 +240,18 @@ function loadBest() {
     } else {
         bestTimeEl.textContent = '--';
     }
+    const f = localStorage.getItem('matching_best_flips');
+    bestFlipsEl.textContent = f || '--';
 }
 
-function saveBest(t) {
+function saveBest(t, flips) {
     const prev = localStorage.getItem('matching_best_time');
     if (!prev || t < Number(prev)) {
         localStorage.setItem('matching_best_time', String(t));
+    }
+    const prevFlips = localStorage.getItem('matching_best_flips');
+    if (!prevFlips || flips < Number(prevFlips)) {
+        localStorage.setItem('matching_best_flips', String(flips));
     }
 }
 
@@ -337,7 +346,7 @@ function finishGame() {
     clearInterval(timerInterval);
     const t = (Date.now() - startTime) / 1000;
     elapsed = t;
-    saveBest(t);
+    saveBest(t, moves);
 
     const stars = moves <= 10 ? 3 : moves <= 16 ? 2 : 1;
     const mins = Math.floor(t / 60);
